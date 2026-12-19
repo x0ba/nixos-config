@@ -2,3 +2,5 @@
 backup.tar.gz
 result
 iso/nixos.iso
+.direnv
+.raycast

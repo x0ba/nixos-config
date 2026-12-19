@@ -92,6 +92,27 @@
       inherit overlays nixpkgs inputs;
     };
   in {
+    devShells = nixpkgs.lib.genAttrs [
+      "aarch64-darwin"
+      "aarch64-linux"
+      "x86_64-linux"
+    ] (system: let
+      pkgs = nixpkgs.legacyPackages.${system};
+    in {
+      default = pkgs.mkShellNoCC {
+        packages = with pkgs; [
+          git
+          gnumake
+          openssh
+          rsync
+
+          nixfmt
+          statix
+          deadnix
+        ];
+      };
+    });
+
     nixosConfigurations.vm-aarch64 = mkSystem "vm-aarch64" {
       system = "aarch64-linux";
       user   = "danielx";

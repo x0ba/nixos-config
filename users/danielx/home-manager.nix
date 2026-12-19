@@ -70,6 +70,7 @@ in {
     pkgs.gh
     pkgs.htop
     pkgs.jq
+    pkgs.lazygit
     pkgs.ripgrep
     pkgs.sentry-cli
     pkgs.starship

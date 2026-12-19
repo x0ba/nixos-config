@@ -51,7 +51,7 @@ check:
 	nix eval --raw '.#nixosConfigurations.vm-aarch64.config.system.build.toplevel.drvPath' >/dev/null
 	nix eval --raw '.#nixosConfigurations.vm-aarch64-utm.config.system.build.toplevel.drvPath' >/dev/null
 	nix eval --raw '.#nixosConfigurations.wsl.config.system.build.toplevel.drvPath' >/dev/null
-	nix eval --raw '.#darwinConfigurations.macbook-pro-m1.config.system.build.toplevel.drvPath' >/dev/null
+	nix eval --raw '.#darwinConfigurations.macbook-pro.config.system.build.toplevel.drvPath' >/dev/null
 	nix eval --raw '.#darwinConfigurations.mac-studio.config.system.build.toplevel.drvPath' >/dev/null
 	nix eval --raw '.#darwinConfigurations.mac-mini.config.system.build.toplevel.drvPath' >/dev/null
 
