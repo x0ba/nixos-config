@@ -18,7 +18,8 @@ including the existing login shell at `~/.local/bin/nu`. Keep a Bash
 session open during the first activation.
 
 Run `make apply` from this repository on the VPS. It selects the host by
-name, activates Home Manager and runs `chezmoi apply`. Activation generates
+name, applies the Chezmoi prompt theme, activates Home Manager and runs
+`chezmoi apply` for the remaining files. Activation generates
 Atuin's `~/.atuin/init.nu` and Oh My Posh's Nushell vendor autoload script
 using the installed tools. Start a new Nushell session to load the changes.
 

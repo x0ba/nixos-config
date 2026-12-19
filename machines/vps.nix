@@ -10,6 +10,9 @@
   # Ubuntu's passwd entry points here, even before the profile is on PATH.
   home.file.".local/bin/nu".source = "${pkgs.nushell}/bin/nu";
 
+  # Keep both Chezmoi sources consistent even when Ubuntu uses umask 0002.
+  xdg.configFile."chezmoi/chezmoi.toml".text = "umask = 0o022\n";
+
   # The generated prompt invokes "oh-my-posh print" without --config.
   xdg.configFile."nushell/env.nu".text = ''
     $env.POSH_CONFIG = ($nu.home-dir | path join ".config" "omp.json")
