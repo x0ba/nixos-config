@@ -95,6 +95,8 @@
       } // prev.lib.optionalAttrs prev.stdenv.isLinux {
         # Neovim nightly renamed its desktop file to org.neovim.nvim.desktop.
         wrapNeovimUnstable = unstable.wrapNeovimUnstable;
+        # Generate a prompt compatible with Nushell's string CMD_DURATION_MS.
+        oh-my-posh = unstable.oh-my-posh;
       })
     ];
 
