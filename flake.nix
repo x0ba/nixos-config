@@ -81,11 +81,6 @@
         codex = unstable.codex;
         nushell = unstable.nushell;
 
-        # A newer Tailscale than stable, for the second tailscaled in
-        # machines/darwin-tailscale-superlogical.nix. The system Tailscale
-        # stays on stable.
-        tailscale-unstable = unstable.tailscale;
-
         ibus = prev.ibus;
         ibus_stable = prev.ibus;
         ibus_1_5_29 = inputs.nixpkgs-old-ibus.legacyPackages.${system}.ibus;

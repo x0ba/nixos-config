@@ -1,7 +1,7 @@
 # Makes Nushell the login shell. Import this from a machine's config.
 { config, lib, pkgs, ... }: {
   # nix-darwin only changes the shell of users it knows about, so
-  # mitchellh has to be a known user. The uid/gid match the account the
+  # danielx has to be a known user. The uid/gid match the account the
   # macOS installer creates for the first user.
   users.knownUsers = [ "danielx" ];
   users.users.danielx = {

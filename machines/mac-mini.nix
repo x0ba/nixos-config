@@ -18,7 +18,7 @@
     computerName = "mac-mini";
   };
 
-  # Desktop apps. Shared apps are in users/mitchellh/darwin.nix.
+  # Desktop apps. Shared apps are in users/danielx/darwin.nix.
   homebrew.casks = [
     "claude"
     "cleanshot"

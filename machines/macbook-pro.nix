@@ -10,7 +10,7 @@
   # This makes it work with the Determinate Nix installer
   ids.gids.nixbld = 30000;
 
-  # Desktop apps. Shared apps are in users/mitchellh/darwin.nix.
+  # Desktop apps. Shared apps are in users/danielx/darwin.nix.
   homebrew.casks = [
     "claude"
     "cleanshot"
