@@ -1,5 +1,3 @@
-# This function creates a NixOS system based on our VM setup for a
-# particular architecture.
 { nixpkgs, overlays, inputs }:
 
 name:
@@ -13,9 +11,6 @@ name:
 let
   # True if this is a WSL system.
   isWSL = wsl;
-
-  # True if Linux, which is a heuristic for not being Darwin.
-  isLinux = !darwin && !isWSL;
 
   # The config files for this system.
   machineConfig = ../machines/${name}.nix;
@@ -42,8 +37,6 @@ in systemFunc rec {
     { nix.extraOptions = builtins.readFile ../nix-community.conf; }
   ] ++ optionals isWSL [
     inputs.nixos-wsl.nixosModules.wsl
-  ] ++ optionals isLinux [
-    inputs.nix-snapd.nixosModules.default
   ] ++ optionals (darwin && name != "macbook-pro") [
     # An existing Linux builder is needed to initially bootstrap
     # `nix-rosetta-builder`. After the first `darwin-rebuild switch`,

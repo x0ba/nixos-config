@@ -2,7 +2,6 @@
   # We use proprietary software on this machine
   nixpkgs.config.allowUnfree = true;
 
-  # Keep in async with vm-shared.nix. (todo: pull this out into a file)
   nix = {
     # We use the determinate-nix installer which manages Nix for us,
     # so we don't want nix-darwin to do it.
