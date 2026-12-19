@@ -1,7 +1,7 @@
 {
   description = "daniel's nix configs";
 
-  # Keep in sync with nix-community.conf for pre-activation builds.
+  # lib/caches.nix also uses these settings for system-wide cache trust.
   nixConfig = {
     extra-substituters = [ "https://nix-community.cachix.org" ];
     extra-trusted-public-keys = [
@@ -36,6 +36,11 @@
 
     direnv-instant = {
       url = "github:Mic92/direnv-instant";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    determinate = {
+      url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

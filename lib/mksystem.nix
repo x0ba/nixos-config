@@ -33,8 +33,10 @@ in systemFunc rec {
 
     # Allow unfree packages.
     { nixpkgs.config.allowUnfree = true; }
+  ] ++ optionals darwin [
+    inputs.determinate.darwinModules.default
   ] ++ optionals (!darwin) [
-    { nix.extraOptions = builtins.readFile ../nix-community.conf; }
+    { nix.settings = (import ./caches.nix).settings; }
   ] ++ optionals isWSL [
     inputs.nixos-wsl.nixosModules.wsl
   ] ++ optionals (darwin && name != "macbook-pro") [

@@ -42,7 +42,8 @@ endif
 
 .PHONY: cache
 cache:
-	sudo /bin/sh scripts/install-cache.sh nix-community.conf
+	cache_file="$$(nix eval --raw --file lib/caches.nix file)" && \
+		sudo /bin/sh scripts/install-cache.sh "$$cache_file"
 ifeq ($(UNAME),Darwin)
 	sudo launchctl kickstart -k system/systems.determinate.nix-daemon
 else
