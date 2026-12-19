@@ -131,7 +131,8 @@
         packages = with pkgs; [
           git
           gnumake
-          openssh
+          # Ubuntu's /etc/ssh/ssh_config enables GSSAPIAuthentication.
+          (if stdenv.isLinux then opensshWithKerberos else openssh)
           rsync
 
           nixfmt
