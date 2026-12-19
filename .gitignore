@@ -2,5 +2,6 @@
 backup.tar.gz
 result
 iso/nixos.iso
+nixos.wsl
 .direnv
 .raycast

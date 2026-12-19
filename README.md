@@ -8,6 +8,27 @@ Run `make check` inside the shell to evaluate all machine configurations
 without building or activating them. For a one-off check, run
 `nix develop -c make check`.
 
+## Switching hosts
+
+Run `make switch` on the machine you want to update. `make apply` is an
+alias. Use `make build` to build without activating, or `make -n switch`
+to preview the selected commands.
+
+| Host | `make switch` | `make test` |
+| --- | --- | --- |
+| MacBook Pro, Mac Studio, Mac mini | Switch with nix-darwin | Run nix-darwin's activation checks |
+| Hill and Sand | Apply Home Manager and Chezmoi as the current user | Dry-run Home Manager and Chezmoi |
+| NixOS on WSL | Switch with `nixos-rebuild` | Temporarily activate with `nixos-rebuild test` |
+
+macOS uses the Bonjour name, Linux uses the short hostname, and WSL uses
+its environment or kernel release. For a new or renamed host, override
+the selection with, for example, `make switch NIXNAME=mac-mini`.
+
+To bootstrap another Mac, run `make darwin/copy NIXADDR=mac-mini.local`
+from a Mac with a working builder. When using an IP address or SSH alias,
+also set `NIXNAME` to the destination configuration. To create a WSL
+installer, run `make wsl` on x86-64 Linux. It writes `nixos.wsl`.
+
 ## Hill and Sand
 
 These Ubuntu machines use standalone Home Manager as `daniel`. Hill is
@@ -17,7 +38,7 @@ to `~/Developer/nixos-config` and clone `x0ba/chezmoi-dots` to
 including the existing login shell at `~/.local/bin/nu`. Keep a Bash
 session open during the first activation.
 
-Run `make apply` from this repository on the VPS. It selects the host by
+Run `make switch` from this repository on the VPS. It selects the host by
 name, applies the Chezmoi prompt theme, activates Home Manager and runs
 `chezmoi apply` for the remaining files. Activation generates
 Atuin's `~/.atuin/init.nu` and Oh My Posh's Nushell vendor autoload script
