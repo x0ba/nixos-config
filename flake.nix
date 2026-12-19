@@ -63,7 +63,6 @@
   outputs = { nixpkgs, ... }@inputs: let
     # Overlays is the list of overlays we want to apply from flake inputs.
     overlays = [
-      inputs.jujutsu.overlays.default
       inputs.zig.overlays.default
 
       (_final: prev: let
@@ -73,6 +72,9 @@
           config.allowUnfree = true;
         };
       in {
+        # Use jj's pinned Rust toolchain. Its overlay inherits stable nixpkgs' Rust.
+        jujutsu = inputs.jujutsu.packages.${system}.default;
+
         # gh CLI on stable has bugs.
         gh = unstable.gh;
 

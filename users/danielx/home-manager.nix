@@ -1,6 +1,16 @@
-{ isWSL, inputs, currentSystemName, ... }:
+{
+  isWSL,
+  inputs,
+  currentSystemName,
+  ...
+}:
 
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   isDarwin = pkgs.stdenv.isDarwin;
@@ -23,21 +33,35 @@ let
     jn = "jj new";
     jp = "jj git push";
     js = "jj st";
-  } // (if isLinux then {
-    # Two decades of using a Mac has made this such a strong memory
-    # that I'm just going to keep it consistent.
-    pbcopy = "xclip";
-    pbpaste = "xclip -o";
-  } else {});
+  }
+  // (
+    if isLinux then
+      {
+        # Two decades of using a Mac has made this such a strong memory
+        # that I'm just going to keep it consistent.
+        pbcopy = "xclip";
+        pbpaste = "xclip -o";
+      }
+    else
+      { }
+  );
 
   # For our MANPAGER env var
   # https://github.com/sharkdp/bat/issues/1145
-  manpager = (pkgs.writeShellScriptBin "manpager" (if isDarwin then ''
-    sh -c 'col -bx | bat -l man -p'
-    '' else ''
-    cat "$1" | col -bx | bat --language man --style plain
-  ''));
-in {
+  manpager = (
+    pkgs.writeShellScriptBin "manpager" (
+      if isDarwin then
+        ''
+          sh -c 'col -bx | bat -l man -p'
+        ''
+      else
+        ''
+          cat "$1" | col -bx | bat --language man --style plain
+        ''
+    )
+  );
+in
+{
   imports = [ inputs.direnv-instant.homeModules.direnv-instant ];
 
   # Home-manager 22.11 requires this be set. We never set it so we have
@@ -80,17 +104,23 @@ in {
     pkgs.gopls
     pkgs.zigpkgs."0.15.2"
 
+    # Cargo is required for some neovim plugins
+    pkgs.cargo
+
     # Node is required for Copilot.vim
     pkgs.nodejs
-  ] ++ (lib.optionals (currentSystemName != "mac-studio" && currentSystemName != "macbook-pro") [
+  ]
+  ++ (lib.optionals (currentSystemName != "mac-studio" && currentSystemName != "macbook-pro") [
     # Installed by hand on the Mac Studio and my MacBook Pro so they can self-update.
     pkgs.claude-code
     pkgs.codex
-  ]) ++ (lib.optionals isDarwin [
+  ])
+  ++ (lib.optionals isDarwin [
     # This is automatically setup on Linux
     pkgs.cachix
     pkgs.gettext
-  ]) ++ (lib.optionals (isLinux && !isWSL) [
+  ])
+  ++ (lib.optionals (isLinux && !isWSL) [
     pkgs.chromium
     pkgs.clang
     pkgs.firefox
@@ -116,10 +146,16 @@ in {
     EDITOR = "nvim";
     PAGER = "less -FirSwX";
     MANPAGER = "${manpager}/bin/manpager";
-  } // (if isDarwin then {
-    # See: https://github.com/NixOS/nixpkgs/issues/390751
-    DISPLAY = "nixpkgs-390751";
-  } else {});
+  }
+  // (
+    if isDarwin then
+      {
+        # See: https://github.com/NixOS/nixpkgs/issues/390751
+        DISPLAY = "nixpkgs-390751";
+      }
+    else
+      { }
+  );
 
   home.file = {
     ".gdbinit".source = ./gdbinit;
@@ -130,12 +166,24 @@ in {
     "i3/config".text = builtins.readFile ./i3;
     "nvim/init.lua".force = true;
     "rofi/config.rasi".text = builtins.readFile ./rofi;
-  } // (if isDarwin then {
-    # Rectangle.app. This has to be imported manually using the app.
-    "rectangle/RectangleConfig.json".text = builtins.readFile ./RectangleConfig.json;
-  } else {}) // (if isLinux then {
-    "ghostty/config".text = builtins.readFile ./ghostty.linux;
-  } else {});
+  }
+  // (
+    if isDarwin then
+      {
+        # Rectangle.app. This has to be imported manually using the app.
+        "rectangle/RectangleConfig.json".text = builtins.readFile ./RectangleConfig.json;
+      }
+    else
+      { }
+  )
+  // (
+    if isLinux then
+      {
+        "ghostty/config".text = builtins.readFile ./ghostty.linux;
+      }
+    else
+      { }
+  );
 
   #---------------------------------------------------------------------
   # Programs
@@ -145,8 +193,11 @@ in {
 
   programs.bash = {
     enable = true;
-    shellOptions = [];
-    historyControl = [ "ignoredups" "ignorespace" ];
+    shellOptions = [ ];
+    historyControl = [
+      "ignoredups"
+      "ignorespace"
+    ];
     initExtra = builtins.readFile ./bashrc;
     shellAliases = shellAliases;
   };
@@ -165,22 +216,27 @@ in {
   programs.fish = {
     enable = true;
     shellAliases = shellAliases;
-    interactiveShellInit = lib.strings.concatStrings (lib.strings.intersperse "\n" ([
-      "source ${inputs.theme-bobthefish}/functions/fish_prompt.fish"
-      "source ${inputs.theme-bobthefish}/functions/fish_right_prompt.fish"
-      "source ${inputs.theme-bobthefish}/functions/fish_title.fish"
-      (builtins.readFile ./config.fish)
-      "set -g SHELL ${pkgs.fish}/bin/fish"
-    ]));
+    interactiveShellInit = lib.strings.concatStrings (
+      lib.strings.intersperse "\n" ([
+        "source ${inputs.theme-bobthefish}/functions/fish_prompt.fish"
+        "source ${inputs.theme-bobthefish}/functions/fish_right_prompt.fish"
+        "source ${inputs.theme-bobthefish}/functions/fish_title.fish"
+        (builtins.readFile ./config.fish)
+        "set -g SHELL ${pkgs.fish}/bin/fish"
+      ])
+    );
 
-    plugins = map (n: {
-      name = n;
-      src  = inputs.${n};
-    }) [
-      "fish-fzf"
-      "fish-foreign-env"
-      "theme-bobthefish"
-    ];
+    plugins =
+      map
+        (n: {
+          name = n;
+          src = inputs.${n};
+        })
+        [
+          "fish-fzf"
+          "fish-foreign-env"
+          "theme-bobthefish"
+        ];
   };
 
   programs.git = {
@@ -205,7 +261,7 @@ in {
 
   programs.go = {
     enable = true;
-    env = { 
+    env = {
       GOPATH = gopath;
     };
   };
@@ -224,12 +280,36 @@ in {
       env.TERM = "xterm-256color";
 
       key_bindings = [
-        { key = "K"; mods = "Command"; chars = "ClearHistory"; }
-        { key = "V"; mods = "Command"; action = "Paste"; }
-        { key = "C"; mods = "Command"; action = "Copy"; }
-        { key = "Key0"; mods = "Command"; action = "ResetFontSize"; }
-        { key = "Equals"; mods = "Command"; action = "IncreaseFontSize"; }
-        { key = "Subtract"; mods = "Command"; action = "DecreaseFontSize"; }
+        {
+          key = "K";
+          mods = "Command";
+          chars = "ClearHistory";
+        }
+        {
+          key = "V";
+          mods = "Command";
+          action = "Paste";
+        }
+        {
+          key = "C";
+          mods = "Command";
+          action = "Copy";
+        }
+        {
+          key = "Key0";
+          mods = "Command";
+          action = "ResetFontSize";
+        }
+        {
+          key = "Equals";
+          mods = "Command";
+          action = "IncreaseFontSize";
+        }
+        {
+          key = "Subtract";
+          mods = "Command";
+          action = "DecreaseFontSize";
+        }
       ];
     };
   };
