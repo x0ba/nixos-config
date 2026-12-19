@@ -20,8 +20,12 @@
   home.activation.nushellHooks = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p "$HOME/.atuin"
     run ${pkgs.nushell}/bin/nu --no-config-file -c '
+      # Oh My Posh calls nu to locate its vendor autoload directory.
+      $env.PATH = ($env.PATH | prepend "${pkgs.nushell}/bin")
       ^${pkgs.atuin}/bin/atuin init nu | save -f ~/.atuin/init.nu
       ^${pkgs.oh-my-posh}/bin/oh-my-posh init nu --config ~/.config/omp.json
     '
+    run test -s "$HOME/.atuin/init.nu"
+    run test -s "$HOME/.local/share/nushell/vendor/autoload/oh-my-posh.nu"
   '';
 }
