@@ -1,5 +1,6 @@
 {
   isWSL,
+  headless ? false,
   inputs,
   currentSystemName,
   ...
@@ -35,7 +36,7 @@ let
     js = "jj st";
   }
   // (
-    if isLinux then
+    if isLinux && !headless then
       {
         # Two decades of using a Mac has made this such a strong memory
         # that I'm just going to keep it consistent.
@@ -106,12 +107,13 @@ in
 
     # Cargo is required for some neovim plugins
     pkgs.cargo
+    pkgs.nil
 
     # Node is required for Copilot.vim
     pkgs.nodejs
   ]
-  ++ (lib.optionals (currentSystemName != "mac-studio" && currentSystemName != "macbook-pro") [
-    # Installed by hand on the Mac Studio and my MacBook Pro so they can self-update.
+  ++ (lib.optionals (!headless && currentSystemName != "mac-studio" && currentSystemName != "macbook-pro") [
+    # Installed by hand on the VPSes, Mac Studio and MacBook Pro so they can self-update.
     pkgs.claude-code
     pkgs.codex
   ])
@@ -120,7 +122,7 @@ in
     pkgs.cachix
     pkgs.gettext
   ])
-  ++ (lib.optionals (isLinux && !isWSL) [
+  ++ (lib.optionals (isLinux && !isWSL && !headless) [
     pkgs.chromium
     pkgs.clang
     pkgs.firefox
@@ -163,8 +165,10 @@ in
   };
 
   xdg.configFile = {
-    "i3/config".text = builtins.readFile ./i3;
     "nvim/init.lua".force = true;
+  }
+  // lib.optionalAttrs (!headless) {
+    "i3/config".text = builtins.readFile ./i3;
     "rofi/config.rasi".text = builtins.readFile ./rofi;
   }
   // (
@@ -177,7 +181,7 @@ in
       { }
   )
   // (
-    if isLinux then
+    if isLinux && !headless then
       {
         "ghostty/config".text = builtins.readFile ./ghostty.linux;
       }
@@ -274,7 +278,7 @@ in
   };
 
   programs.alacritty = {
-    enable = !isWSL;
+    enable = !isWSL && !headless;
 
     settings = {
       env.TERM = "xterm-256color";
@@ -315,12 +319,12 @@ in
   };
 
   programs.kitty = {
-    enable = !isWSL;
+    enable = !isWSL && !headless;
     extraConfig = builtins.readFile ./kitty;
   };
 
   programs.i3status = {
-    enable = isLinux && !isWSL;
+    enable = isLinux && !isWSL && !headless;
 
     general = {
       colors = true;
@@ -371,10 +375,10 @@ in
     maxCacheTtl = 31536000;
   };
 
-  xresources.extraConfig = builtins.readFile ./Xresources;
+  xresources.extraConfig = lib.mkIf (!headless) (builtins.readFile ./Xresources);
 
   # Make cursor not tiny on HiDPI screens
-  home.pointerCursor = lib.mkIf (isLinux && !isWSL) {
+  home.pointerCursor = lib.mkIf (isLinux && !isWSL && !headless) {
     name = "Vanilla-DMZ";
     package = pkgs.vanilla-dmz;
     size = 128;

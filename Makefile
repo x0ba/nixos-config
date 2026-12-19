@@ -45,8 +45,16 @@ else
 	sudo nixos-rebuild test --flake ".#$(NIXNAME)"
 endif
 
+.PHONY: apply
+apply:
+	nix --extra-experimental-features 'nix-command flakes' build ".#homeConfigurations.$$(hostname -s).activationPackage"
+	./result/activate
+	"$$HOME/.nix-profile/bin/chezmoi" apply
+
 .PHONY: check
 check:
+	nix eval --raw '.#homeConfigurations.hill.activationPackage.drvPath' >/dev/null
+	nix eval --raw '.#homeConfigurations.sand.activationPackage.drvPath' >/dev/null
 	nix flake check --all-systems --no-build
 	nix eval --raw '.#nixosConfigurations.vm-aarch64.config.system.build.toplevel.drvPath' >/dev/null
 	nix eval --raw '.#nixosConfigurations.vm-aarch64-utm.config.system.build.toplevel.drvPath' >/dev/null

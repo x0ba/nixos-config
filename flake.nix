@@ -94,6 +94,26 @@
       inherit overlays nixpkgs inputs;
     };
   in {
+    homeConfigurations = nixpkgs.lib.mapAttrs (currentSystemName: system:
+      inputs.home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          inherit system overlays;
+          config.allowUnfree = true;
+        };
+        modules = [
+          (import ./users/danielx/home-manager.nix {
+            inherit inputs currentSystemName;
+            isWSL = false;
+            headless = true;
+          })
+          ./machines/vps.nix
+        ];
+      }
+    ) {
+      hill = "x86_64-linux";
+      sand = "aarch64-linux";
+    };
+
     devShells = nixpkgs.lib.genAttrs [
       "aarch64-darwin"
       "aarch64-linux"
