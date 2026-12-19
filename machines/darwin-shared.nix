@@ -21,6 +21,10 @@
     };
   };
 
+  system.activationScripts.postActivation.text = ''
+    /bin/sh ${../scripts/install-cache.sh} ${../nix-community.conf}
+  '';
+
   # zsh is the default shell on Mac and we want to make sure that we're
   # configuring the rc correctly with nix-darwin paths.
   programs.zsh.enable = true;

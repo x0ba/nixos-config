@@ -21,3 +21,20 @@ Run `make apply` from this repository on the VPS. It selects the host by
 name, activates Home Manager and runs `chezmoi apply`. Activation generates
 Atuin's `~/.atuin/init.nu` and Oh My Posh's Nushell vendor autoload script
 using the installed tools. Start a new Nushell session to load the changes.
+
+## Binary cache
+
+All hosts use Jujutsu from the locked nixpkgs-unstable input. The flake
+advertises the nix-community cache for Neovim nightly. Accept the two
+flake settings when prompted, or use `--accept-flake-config` for this
+checkout. A multi-user daemon must also trust the cache system-wide.
+
+On a fresh Determinate Nix installation (macOS, Hill or Sand), run
+`make cache` once before building. This adds an include to
+`/etc/nix/nix.custom.conf` and restarts the daemon, so finish other builds
+first. NixOS manages the settings directly. Darwin activation also installs
+the include for future daemon starts. Check with `nix config show substituters`.
+
+For existing VPS-specific files kept outside Git, use
+`chezmoi -S ~/.local/share/chezmoi-host managed` to list them and
+`chezmoi -S ~/.local/share/chezmoi-host verify` to compare them.

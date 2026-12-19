@@ -1,6 +1,14 @@
 {
   description = "daniel's nix configs";
 
+  # Keep in sync with nix-community.conf for pre-activation builds.
+  nixConfig = {
+    extra-substituters = [ "https://nix-community.cachix.org" ];
+    extra-trusted-public-keys = [
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    ];
+  };
+
   inputs = {
     # Pin our primary nixpkgs repository. This is the main nixpkgs repository
     # we'll use for our configurations. Be very careful changing this because
@@ -48,7 +56,6 @@
     };
 
     # Other packages
-    jujutsu.url = "github:martinvonz/jj";
     zig.url = "github:mitchellh/zig-overlay";
 
     # Non-flakes
@@ -72,9 +79,6 @@
           config.allowUnfree = true;
         };
       in {
-        # Use jj's pinned Rust toolchain. Its overlay inherits stable nixpkgs' Rust.
-        jujutsu = inputs.jujutsu.packages.${system}.default;
-
         # gh CLI on stable has bugs.
         gh = unstable.gh;
 
@@ -82,6 +86,7 @@
         claude-code = unstable.claude-code;
         codex = unstable.codex;
         nushell = unstable.nushell;
+        jujutsu = unstable.jujutsu;
 
         ibus = prev.ibus;
         ibus_stable = prev.ibus;

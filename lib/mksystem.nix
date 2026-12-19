@@ -38,6 +38,8 @@ in systemFunc rec {
 
     # Allow unfree packages.
     { nixpkgs.config.allowUnfree = true; }
+  ] ++ optionals (!darwin) [
+    { nix.extraOptions = builtins.readFile ../nix-community.conf; }
   ] ++ optionals isWSL [
     inputs.nixos-wsl.nixosModules.wsl
   ] ++ optionals isLinux [

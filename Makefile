@@ -45,9 +45,18 @@ else
 	sudo nixos-rebuild test --flake ".#$(NIXNAME)"
 endif
 
+.PHONY: cache
+cache:
+	sudo /bin/sh scripts/install-cache.sh nix-community.conf
+ifeq ($(UNAME),Darwin)
+	sudo launchctl kickstart -k system/systems.determinate.nix-daemon
+else
+	sudo systemctl restart nix-daemon.service
+endif
+
 .PHONY: apply
 apply:
-	nix --extra-experimental-features 'nix-command flakes' build ".#homeConfigurations.$$(hostname -s).activationPackage"
+	nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config ".#homeConfigurations.$$(hostname -s).activationPackage"
 	./result/activate
 	"$$HOME/.nix-profile/bin/chezmoi" apply
 
