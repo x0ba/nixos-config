@@ -92,6 +92,9 @@
         ibus_stable = prev.ibus;
         ibus_1_5_29 = inputs.nixpkgs-old-ibus.legacyPackages.${system}.ibus;
         ibus_1_5_31 = unstable.ibus;
+      } // prev.lib.optionalAttrs prev.stdenv.isLinux {
+        # Neovim nightly renamed its desktop file to org.neovim.nvim.desktop.
+        wrapNeovimUnstable = unstable.wrapNeovimUnstable;
       })
     ];
 
