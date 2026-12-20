@@ -60,107 +60,127 @@
     fish-foreign-env.flake = false;
   };
 
-  outputs = { nixpkgs, ... }@inputs: let
-    # Overlays is the list of overlays we want to apply from flake inputs.
-    overlays = [
-      inputs.zig.overlays.default
+  outputs =
+    { nixpkgs, ... }@inputs:
+    let
+      # Overlays is the list of overlays we want to apply from flake inputs.
+      overlays = [
+        inputs.zig.overlays.default
 
-      (_final: prev: let
-        system = prev.stdenv.hostPlatform.system;
-        unstable = import inputs.nixpkgs-unstable {
-          inherit system;
-          config.allowUnfree = true;
-        };
-      in {
-        # gh CLI on stable has bugs.
-        gh = unstable.gh;
+        (
+          _final: prev:
+          let
+            system = prev.stdenv.hostPlatform.system;
+            unstable = import inputs.nixpkgs-unstable {
+              inherit system;
+              config.allowUnfree = true;
+            };
+          in
+          {
+            # gh CLI on stable has bugs.
+            gh = unstable.gh;
 
-        # Want the latest version of these
-        claude-code = unstable.claude-code;
-        codex = unstable.codex;
-        nushell = unstable.nushell;
-        jujutsu = unstable.jujutsu;
+            # Want the latest version of these
+            claude-code = unstable.claude-code;
+            codex = unstable.codex;
+            nushell = unstable.nushell;
+            jujutsu = unstable.jujutsu;
+            atuin = unstable.atuin;
 
-        ibus = prev.ibus;
-        ibus_stable = prev.ibus;
-        ibus_1_5_29 = inputs.nixpkgs-old-ibus.legacyPackages.${system}.ibus;
-        ibus_1_5_31 = unstable.ibus;
-      } // prev.lib.optionalAttrs prev.stdenv.isLinux {
-        # Neovim nightly renamed its desktop file to org.neovim.nvim.desktop.
-        wrapNeovimUnstable = unstable.wrapNeovimUnstable;
-        # Generate a prompt compatible with Nushell's string CMD_DURATION_MS.
-        oh-my-posh = unstable.oh-my-posh;
-      })
-    ];
+            ibus = prev.ibus;
+            ibus_stable = prev.ibus;
+            ibus_1_5_29 = inputs.nixpkgs-old-ibus.legacyPackages.${system}.ibus;
+            ibus_1_5_31 = unstable.ibus;
+          }
+          // prev.lib.optionalAttrs prev.stdenv.isLinux {
+            # Neovim nightly renamed its desktop file to org.neovim.nvim.desktop.
+            wrapNeovimUnstable = unstable.wrapNeovimUnstable;
+            # Generate a prompt compatible with Nushell's string CMD_DURATION_MS.
+            oh-my-posh = unstable.oh-my-posh;
+          }
+        )
+      ];
 
-    mkSystem = import ./lib/mksystem.nix {
-      inherit overlays nixpkgs inputs;
-    };
-  in {
-    homeConfigurations = nixpkgs.lib.mapAttrs (currentSystemName: system:
-      inputs.home-manager.lib.homeManagerConfiguration {
-        pkgs = import nixpkgs {
-          inherit system overlays;
-          config.allowUnfree = true;
-        };
-        modules = [
-          (import ./users/danielx/home-manager.nix {
-            inherit inputs currentSystemName;
-            isWSL = false;
-            headless = true;
-          })
-          ./machines/vps.nix
-        ];
-      }
-    ) {
-      hill = "x86_64-linux";
-      sand = "aarch64-linux";
-    };
-
-    devShells = nixpkgs.lib.genAttrs [
-      "aarch64-darwin"
-      "aarch64-linux"
-      "x86_64-linux"
-    ] (system: let
-      pkgs = nixpkgs.legacyPackages.${system};
-    in {
-      default = pkgs.mkShellNoCC {
-        packages = with pkgs; [
-          git
-          gnumake
-          # Ubuntu's /etc/ssh/ssh_config enables GSSAPIAuthentication.
-          (if stdenv.isLinux then opensshWithKerberos else openssh)
-          rsync
-
-          nixfmt
-          statix
-          deadnix
-        ];
+      mkSystem = import ./lib/mksystem.nix {
+        inherit overlays nixpkgs inputs;
       };
-    });
+    in
+    {
+      homeConfigurations =
+        nixpkgs.lib.mapAttrs
+          (
+            currentSystemName: system:
+            inputs.home-manager.lib.homeManagerConfiguration {
+              pkgs = import nixpkgs {
+                inherit system overlays;
+                config.allowUnfree = true;
+              };
+              modules = [
+                (import ./users/danielx/home-manager.nix {
+                  inherit inputs currentSystemName;
+                  isWSL = false;
+                  headless = true;
+                })
+                ./machines/vps.nix
+              ];
+            }
+          )
+          {
+            hill = "x86_64-linux";
+            sand = "aarch64-linux";
+          };
 
-    nixosConfigurations.wsl = mkSystem "wsl" {
-      system = "x86_64-linux";
-      user   = "danielx";
-      wsl    = true;
-    };
+      devShells =
+        nixpkgs.lib.genAttrs
+          [
+            "aarch64-darwin"
+            "aarch64-linux"
+            "x86_64-linux"
+          ]
+          (
+            system:
+            let
+              pkgs = nixpkgs.legacyPackages.${system};
+            in
+            {
+              default = pkgs.mkShellNoCC {
+                packages = with pkgs; [
+                  git
+                  gnumake
+                  # Ubuntu's /etc/ssh/ssh_config enables GSSAPIAuthentication.
+                  (if stdenv.isLinux then opensshWithKerberos else openssh)
+                  rsync
 
-    darwinConfigurations.macbook-pro = mkSystem "macbook-pro" {
-      system = "aarch64-darwin";
-      user   = "danielx";
-      darwin = true;
-    };
+                  nixfmt
+                  statix
+                  deadnix
+                ];
+              };
+            }
+          );
 
-    darwinConfigurations.mac-studio = mkSystem "mac-studio" {
-      system = "aarch64-darwin";
-      user   = "danielx";
-      darwin = true;
-    };
+      nixosConfigurations.wsl = mkSystem "wsl" {
+        system = "x86_64-linux";
+        user = "danielx";
+        wsl = true;
+      };
 
-    darwinConfigurations.mac-mini = mkSystem "mac-mini" {
-      system = "aarch64-darwin";
-      user   = "danielx";
-      darwin = true;
+      darwinConfigurations.macbook-pro = mkSystem "macbook-pro" {
+        system = "aarch64-darwin";
+        user = "danielx";
+        darwin = true;
+      };
+
+      darwinConfigurations.mac-studio = mkSystem "mac-studio" {
+        system = "aarch64-darwin";
+        user = "danielx";
+        darwin = true;
+      };
+
+      darwinConfigurations.mac-mini = mkSystem "mac-mini" {
+        system = "aarch64-darwin";
+        user = "danielx";
+        darwin = true;
+      };
     };
-  };
 }

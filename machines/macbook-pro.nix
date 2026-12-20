@@ -1,4 +1,10 @@
-{ config, lib, pkgs, ... }: {
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
   imports = [
     ./darwin-shared.nix
     ./darwin-nushell.nix
@@ -18,6 +24,7 @@
     "notion-calendar"
     "grok-bot"
     "grok-build-app"
+    "granola"
     "opencode-desktop"
     "paper-design"
     "google-chrome"
@@ -39,20 +46,22 @@
     enable = false;
     ephemeral = true;
     maxJobs = 4;
-    config = ({ pkgs, ... }: {
-      # Make our builder beefier since we're on a beefy machine.
-      virtualisation = {
-        cores = 6;
-        darwin-builder = {
-          diskSize = 100 * 1024; # 100GB
-          memorySize = 16 * 1024; # 16GB
+    config = (
+      { pkgs, ... }: {
+        # Make our builder beefier since we're on a beefy machine.
+        virtualisation = {
+          cores = 6;
+          darwin-builder = {
+            diskSize = 100 * 1024; # 100GB
+            memorySize = 16 * 1024; # 16GB
+          };
         };
-      };
 
-      # Add some common debugging tools we can see whats up.
-      environment.systemPackages = [
-        pkgs.htop
-      ];
-    });
+        # Add some common debugging tools we can see whats up.
+        environment.systemPackages = [
+          pkgs.htop
+        ];
+      }
+    );
   };
 }
