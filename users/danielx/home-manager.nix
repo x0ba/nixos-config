@@ -107,16 +107,24 @@ in
 
     # Cargo is required for some neovim plugins
     pkgs.cargo
+
+    # I use Nix Flakes in all my projects, so it makes sense to
+    # install the LSP, linter, and formatter globally
     pkgs.nil
+    pkgs.statix
+    pkgs.nixfmt
 
     # Node is required for Copilot.vim
     pkgs.nodejs
   ]
-  ++ (lib.optionals (!headless && currentSystemName != "mac-studio" && currentSystemName != "macbook-pro") [
-    # Installed by hand on the VPSes, Mac Studio and MacBook Pro so they can self-update.
-    pkgs.claude-code
-    pkgs.codex
-  ])
+  ++ (lib.optionals
+    (!headless && currentSystemName != "mac-studio" && currentSystemName != "macbook-pro")
+    [
+      # Installed by hand on the VPSes, Mac Studio and MacBook Pro so they can self-update.
+      pkgs.claude-code
+      pkgs.codex
+    ]
+  )
   ++ (lib.optionals isDarwin [
     # This is automatically setup on Linux
     pkgs.cachix

@@ -63,14 +63,10 @@ build:
 	nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config ".#homeConfigurations.$(NIXNAME).activationPackage"
 
 switch: build
-	# Oh My Posh resolves the theme path when activation generates the hook.
-	./result/home-path/bin/chezmoi apply "$$HOME/.config/omp.json"
 	./result/activate
-	./result/home-path/bin/chezmoi apply
 
 test: build
 	DRY_RUN=1 ./result/activate
-	./result/home-path/bin/chezmoi apply --dry-run
 
 else
 switch test build cache:

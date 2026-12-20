@@ -17,7 +17,7 @@ to preview the selected commands.
 | Host | `make switch` | `make test` |
 | --- | --- | --- |
 | MacBook Pro, Mac Studio, Mac mini | Switch with nix-darwin | Run nix-darwin's activation checks |
-| Hill and Sand | Apply Home Manager and Chezmoi as the current user | Dry-run Home Manager and Chezmoi |
+| Hill and Sand | Activate Home Manager as the current user | Dry-run Home Manager activation |
 | NixOS on WSL | Switch with `nixos-rebuild` | Temporarily activate with `nixos-rebuild test` |
 
 macOS uses the Bonjour name, Linux uses the short hostname, and WSL uses
@@ -32,17 +32,19 @@ installer, run `make wsl` on x86-64 Linux. It writes `nixos.wsl`.
 ## Hill and Sand
 
 These Ubuntu machines use standalone Home Manager as `daniel`. Hill is
-x86-64 and Sand is ARM64. Install Determinate Nix, clone this repository
-to `~/Developer/nixos-config` and clone `x0ba/chezmoi-dots` to
-`~/.local/share/chezmoi`. Back up any conflicting files before switching,
+x86-64 and Sand is ARM64. Install Determinate Nix and clone this repository
+to `~/Developer/nixos-config`. Back up any conflicting files before switching,
 including the existing login shell at `~/.local/bin/nu`. Keep a Bash
 session open during the first activation.
 
-Run `make switch` from this repository on the VPS. It selects the host by
-name, applies the Chezmoi prompt theme, activates Home Manager and runs
-`chezmoi apply` for the remaining files. Activation generates
-Atuin's `~/.atuin/init.nu` and Oh My Posh's Nushell vendor autoload script
-using the installed tools. Start a new Nushell session to load the changes.
+Run `make switch` from this repository on the VPS to activate Home Manager
+for the detected host. Home Manager installs Atuin and Oh My Posh. Manage
+their Nushell initialization scripts separately.
+
+### Dotfiles
+
+Manage dotfiles separately with Chezmoi. Clone `x0ba/chezmoi-dots` to
+`~/.local/share/chezmoi` and run `chezmoi apply`.
 
 For existing VPS-specific files kept outside Git, use
 `chezmoi -S ~/.local/share/chezmoi-host managed` to list them and
