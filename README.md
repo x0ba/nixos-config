@@ -52,14 +52,11 @@ For existing VPS-specific files kept outside Git, use
 
 ## Binary cache
 
-All hosts use Jujutsu from the locked nixpkgs-unstable input. The flake
-advertises the nix-community cache for Neovim nightly. Accept the two
-flake settings when prompted, or use `--accept-flake-config` for this
-checkout. A multi-user daemon must also trust the cache system-wide.
-
-Add cache URLs and signing keys to `nixConfig.extra-substituters` and
-`nixConfig.extra-trusted-public-keys` in `flake.nix`. `lib/caches.nix` reads
-these two lists for every host.
+All hosts use Jujutsu from the locked nixpkgs-unstable input and the
+nix-community cache for Neovim nightly. Add cache URLs and signing keys
+to `extra-substituters` and `extra-trusted-public-keys` in `lib/caches.nix`.
+These settings apply system-wide because the Nix daemon ignores signing
+keys supplied by untrusted users through `flake.nix`.
 
 On a fresh Determinate Nix installation (macOS, Hill or Sand), run
 `make cache` before the first build. It installs a cache include and restarts

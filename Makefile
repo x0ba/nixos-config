@@ -60,7 +60,7 @@ switch test:
 
 else ifeq ($(PLATFORM),home)
 build:
-	nix --extra-experimental-features 'nix-command flakes' build --accept-flake-config ".#homeConfigurations.$(NIXNAME).activationPackage"
+	nix --extra-experimental-features 'nix-command flakes' build ".#homeConfigurations.$(NIXNAME).activationPackage"
 
 switch: build
 	./result/activate
