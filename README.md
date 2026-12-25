@@ -38,17 +38,24 @@ including the existing login shell at `~/.local/bin/nu`. Keep a Bash
 session open during the first activation.
 
 Run `make switch` from this repository on the VPS to activate Home Manager
-for the detected host. Home Manager installs Atuin and Oh My Posh. Manage
-their Nushell initialization scripts separately.
+for the detected host.
 
-### Dotfiles
+## Dotfiles
 
-Manage dotfiles separately with Chezmoi. Clone `x0ba/chezmoi-dots` to
-`~/.local/share/chezmoi` and run `chezmoi apply`.
+Home Manager configures Nushell, Atuin, direnv-instant, Jujutsu and
+[Starship with the Pure preset](https://starship.rs/presets/pure-preset).
+Edit `users/danielx/home-manager.nix` or `users/danielx/jujutsu.toml`, then
+run `make switch`. Bash and Fish also use Starship.
 
-For existing VPS-specific files kept outside Git, use
-`chezmoi -S ~/.local/share/chezmoi-host managed` to list them and
-`chezmoi -S ~/.local/share/chezmoi-host verify` to compare them.
+On machines migrating from chezmoi, back up the existing Atuin, Jujutsu
+and Nushell configs before switching. Move any old direnv-instant and
+Oh My Posh scripts out of Nushell's `autoload` and `vendor/autoload`
+directories so the shell only loads the Home Manager integrations.
+Review any host-specific files separately before retiring the old source.
+
+Home Manager installs Neovim and its providers. Manage `~/.config/nvim`
+separately. An existing LazyVim setup that relied on the old generated
+`init.lua` needs its own `init.lua` containing `require("config.lazy")`.
 
 ## Binary cache
 

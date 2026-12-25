@@ -2,10 +2,6 @@
 email = "hi@danielx.me"
 name = "Daniel Xu"
 
-[signing]
-backend = "gpg"
-behavior = "own"
-
 [aliases]
 b = ["branch"]
 n = ["new"]

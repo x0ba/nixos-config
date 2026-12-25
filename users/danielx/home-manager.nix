@@ -72,9 +72,6 @@ in
   # Disabled for now since we mismatch our versions. See flake.nix for details.
   home.enableNixpkgsReleaseCheck = false;
 
-  # We manage our own Nushell config via Chezmoi
-  home.shell.enableNushellIntegration = false;
-
   xdg.enable = true;
 
   #---------------------------------------------------------------------
@@ -88,7 +85,6 @@ in
     pkgs._1password-cli
     pkgs.asciinema
     pkgs.bat
-    pkgs.chezmoi
     pkgs.eza
     pkgs.fd
     pkgs.fzf
@@ -98,7 +94,6 @@ in
     pkgs.lazygit
     pkgs.ripgrep
     pkgs.sentry-cli
-    pkgs.starship
     pkgs.tree
     pkgs.watch
 
@@ -172,30 +167,18 @@ in
     ".inputrc".source = ./inputrc;
   };
 
-  xdg.configFile = {
-    "nvim/init.lua".force = true;
-  }
-  // lib.optionalAttrs (!headless) {
-    "i3/config".text = builtins.readFile ./i3;
-    "rofi/config.rasi".text = builtins.readFile ./rofi;
-  }
-  // (
-    if isDarwin then
-      {
-        # Rectangle.app. This has to be imported manually using the app.
-        "rectangle/RectangleConfig.json".text = builtins.readFile ./RectangleConfig.json;
-      }
-    else
-      { }
-  )
-  // (
-    if isLinux && !headless then
-      {
-        "ghostty/config".text = builtins.readFile ./ghostty.linux;
-      }
-    else
-      { }
-  );
+  xdg.configFile =
+    lib.optionalAttrs (!headless) {
+      "i3/config".text = builtins.readFile ./i3;
+      "rofi/config.rasi".text = builtins.readFile ./rofi;
+    }
+    // lib.optionalAttrs isDarwin {
+      # Rectangle.app. This has to be imported manually using the app.
+      "rectangle/RectangleConfig.json".text = builtins.readFile ./RectangleConfig.json;
+    }
+    // lib.optionalAttrs (isLinux && !headless) {
+      "ghostty/config".text = builtins.readFile ./ghostty.linux;
+    };
 
   #---------------------------------------------------------------------
   # Programs
@@ -210,33 +193,23 @@ in
       "ignoredups"
       "ignorespace"
     ];
-    initExtra = builtins.readFile ./bashrc;
     shellAliases = shellAliases;
   };
 
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
-    enableNushellIntegration = false;
   };
 
-  programs.direnv-instant = {
-    enable = true;
-    enableNushellIntegration = false;
-  };
+  programs.direnv-instant.enable = true;
 
   programs.fish = {
     enable = true;
     shellAliases = shellAliases;
-    interactiveShellInit = lib.strings.concatStrings (
-      lib.strings.intersperse "\n" ([
-        "source ${inputs.theme-bobthefish}/functions/fish_prompt.fish"
-        "source ${inputs.theme-bobthefish}/functions/fish_right_prompt.fish"
-        "source ${inputs.theme-bobthefish}/functions/fish_title.fish"
-        (builtins.readFile ./config.fish)
-        "set -g SHELL ${pkgs.fish}/bin/fish"
-      ])
-    );
+    interactiveShellInit = ''
+      ${builtins.readFile ./config.fish}
+      set -g SHELL ${pkgs.fish}/bin/fish
+    '';
 
     plugins =
       map
@@ -247,7 +220,6 @@ in
         [
           "fish-fzf"
           "fish-foreign-env"
-          "theme-bobthefish"
         ];
   };
 
@@ -280,9 +252,7 @@ in
 
   programs.jujutsu = {
     enable = true;
-
-    # I don't use "settings" because the path is wrong on macOS at
-    # the time of writing this.
+    settings = builtins.fromTOML (builtins.readFile ./jujutsu.toml);
   };
 
   programs.alacritty = {
@@ -353,9 +323,8 @@ in
     package = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
     withPython3 = true;
     withRuby = true;
-    initLua = ''
-      require("config.lazy")
-    '';
+    # Keep ~/.config/nvim independent of Home Manager.
+    sideloadInitLua = true;
   };
 
   programs.npm = {
@@ -364,14 +333,42 @@ in
 
   programs.atuin = {
     enable = true;
+    settings = {
+      search_mode = "daemon-fuzzy";
+      enter_accept = true;
+      sync.records = true;
+      daemon = {
+        enabled = true;
+        autostart = true;
+      };
+      threads.enabled = true;
+    };
   };
 
   programs.nushell = {
     enable = true;
+    settings = {
+      show_banner = false;
+      highlight_resolved_externals = true;
+    };
+    environmentVariables = {
+      inherit (config.home.sessionVariables) EDITOR;
+      # A login Nu doesn't source the POSIX profile.
+      PATH = lib.hm.nushell.mkNushellInline ''
+        $env.PATH | prepend [
+          "${config.home.homeDirectory}/.local/bin"
+          "${config.home.homeDirectory}/.opencode/bin"
+          "${config.home.profileDirectory}/bin"
+          "/nix/var/nix/profiles/default/bin"
+          ${lib.optionalString isDarwin ''"/run/current-system/sw/bin" "/opt/homebrew/bin" "/opt/homebrew/sbin"''}
+        ] | uniq
+      '';
+    };
   };
 
-  programs.oh-my-posh = {
+  programs.starship = {
     enable = true;
+    presets = [ "pure-preset" ];
   };
 
   services.gpg-agent = {

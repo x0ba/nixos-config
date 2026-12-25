@@ -545,7 +545,6 @@
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-old-ibus": "nixpkgs-old-ibus",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "theme-bobthefish": "theme-bobthefish",
         "zig": "zig"
       }
     },
@@ -562,23 +561,6 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "theme-bobthefish": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1727184317,
-        "narHash": "sha256-cXOYvdn74H4rkMWSC7G6bT4wa9d3/3vRnKed2ixRnuA=",
-        "owner": "oh-my-fish",
-        "repo": "theme-bobthefish",
-        "rev": "e3b4d4eafc23516e35f162686f08a42edf844e40",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oh-my-fish",
-        "repo": "theme-bobthefish",
-        "rev": "e3b4d4eafc23516e35f162686f08a42edf844e40",
         "type": "github"
       }
     },

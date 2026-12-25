@@ -1,5 +1,5 @@
 # Makes Nushell the login shell. Import this from a machine's config.
-{ config, lib, pkgs, ... }: {
+{ lib, pkgs, ... }: {
   # nix-darwin only changes the shell of users it knows about, so
   # danielx has to be a known user. The uid/gid match the account the
   # macOS installer creates for the first user.
@@ -10,12 +10,9 @@
   };
   environment.shells = lib.mkAfter [ pkgs.nushell ];
 
-  # As a login shell, Nushell starts without XDG_CONFIG_HOME and so reads
-  # ~/Library/Application Support/nushell. Point that at the chezmoi
-  # managed ~/.config/nushell. env.nu there imports the rest of the
-  # environment from a fish login shell.
+  # Login shells look in Application Support before XDG_CONFIG_HOME is set.
   home-manager.users.danielx = { config, ... }: {
     home.file."Library/Application Support/nushell".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.xdg.configHome}/nushell";
+      config.lib.file.mkOutOfStoreSymlink config.programs.nushell.configDir;
   };
 }
