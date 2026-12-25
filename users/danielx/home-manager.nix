@@ -371,6 +371,9 @@ in
     presets = [ "pure-preset" ];
   };
 
+  # macOS and the Ubuntu hosts already provide an SSH agent.
+  services.ssh-agent.enable = isWSL;
+
   services.gpg-agent = {
     enable = isLinux;
     pinentry.package = pkgs.pinentry-tty;
