@@ -85,6 +85,7 @@ in
     pkgs._1password-cli
     pkgs.asciinema
     pkgs.bat
+    pkgs.btop
     pkgs.eza
     pkgs.fd
     pkgs.fzf

@@ -25,10 +25,13 @@
     "grok-bot"
     "grok-build-app"
     "granola"
+    "chatgpt"
+    "zoom"
     "opencode-desktop"
     "paper-design"
     "google-chrome"
-    "t3-code"
+    "t3-code@nightly"
+    "notion"
     "raycast-agents"
     "imageoptim"
     "monodraw"
@@ -36,8 +39,9 @@
     "rectangle"
     "slack"
     "rex-app"
-    "superwhisper"
+    "ghostty"
     "visual-studio-code"
+    "spotify"
   ];
 
   # Enable the Linux builder so we can run Linux builds on our Mac.
